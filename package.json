@@ -12,7 +12,7 @@
     "build": "npm run convert && astro build && pagefind --site dist --exclude-selectors \".katex, nav, [data-no-index]\"",
     "preview": "astro preview",
     "check": "npm run convert && astro check",
-    "test": "npm run convert && vitest run",
+    "test": "npm run convert && vitest run --dir tests",
     "test:e2e": "playwright test",
     "checks": "npm run convert && node checks/run.ts",
     "links": "node checks/links.ts"
