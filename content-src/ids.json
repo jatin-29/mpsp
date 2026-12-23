@@ -76,5 +76,55 @@
     "Silicon p--n junction": "quantum-13",
     "Photodiode: signal and noise": "quantum-14",
     "Laser diode efficiency": "quantum-15"
+  },
+  "optics-extra": {
+    "Magnifying glass": "optics-x01",
+    "Object through two lenses": "optics-x02",
+    "Is this laser cavity stable?": "optics-x03",
+    "Wavelength from a Michelson interferometer": "optics-x04",
+    "Light enters glass": "optics-x05",
+    "Half of the lens is covered": "optics-x06",
+    "A narrower slit": "optics-x07",
+    "The dark top of a soap film": "optics-x08"
+  },
+  "fourier-extra": {
+    "Shortest pulse from a broad laser": "fourier-x01",
+    "Spectrum of a modulated wave": "fourier-x02",
+    "High-pass filter": "fourier-x03",
+    "Spectrum of a pulse train": "fourier-x04",
+    "A delayed signal": "fourier-x05",
+    "Squeezing a pulse": "fourier-x06",
+    "Real and even": "fourier-x07",
+    "Gain of an op-amp": "fourier-x08"
+  },
+  "waves-extra": {
+    "Small oscillations in a valley": "waves-x01",
+    "Damping from counting swings": "waves-x02",
+    "Vibrations of a carbon dioxide molecule": "waves-x03",
+    "Waves on deep water": "waves-x04",
+    "Phase at resonance": "waves-x05",
+    "Two springs in a row": "waves-x06",
+    "Eigenvalues of a rotation": "waves-x07",
+    "Power of a complex number": "waves-x08"
+  },
+  "em-extra": {
+    "Energy from a cyclotron": "em-x01",
+    "A magnetic field as a lens": "em-x02",
+    "Hall effect": "em-x03",
+    "Generator coil": "em-x04",
+    "Charge at rest in a magnetic field": "em-x05",
+    "Same energy, different mass": "em-x06",
+    "Drift of two charges": "em-x07",
+    "Directions in a light wave": "em-x08"
+  },
+  "quantum-extra": {
+    "Photons from a laser pointer": "quantum-x01",
+    "A guess for the ground state": "quantum-x02",
+    "Colour of a quantum well": "quantum-x03",
+    "Pumping a laser crystal": "quantum-x04",
+    "More light below the threshold": "quantum-x05",
+    "A smaller box": "quantum-x06",
+    "Three levels or four": "quantum-x07",
+    "Reverse bias": "quantum-x08"
   }
 }

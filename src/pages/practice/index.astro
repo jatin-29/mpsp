@@ -12,5 +12,5 @@ const names = Object.fromEntries(cs.flatMap((c) => c.data.topics.map((t) => [`${
   <IndexData />
   <h1 class="title">Practice</h1>
   <p class="muted mt-1 mb-5">Choose a filter, then open a question. Next and Previous stay inside your list.</p>
-  <div class="practice" style="--n:2"><Filters client:load chapters={list} /><div class="min-w-0 xl:col-span-2"><QuestionList client:load base={url()} names={names} /></div></div>
+  <div class="practice" style="--n:2"><Filters client:load chapters={list} /><div class="min-w-0 min-[1101px]:col-span-2"><QuestionList client:load base={url()} names={names} /></div></div>
 </Base>

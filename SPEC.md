@@ -1,5 +1,7 @@
 # Site specification
 
+> **Note (overrides this file):** the site uses the original 5 chapters, not 10 subjects, and only important and relevant questions. See `PROGRESS.md` for all decisions.
+
 ## Goal
 One website where I can study for the whole test without opening a book, PDF or another site. Every topic has **detailed theory** and **questions with detailed solutions**, organised chapter-wise.
 

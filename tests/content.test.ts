@@ -1,0 +1,44 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { expect, test } from 'vitest';
+const load = (n: string) => JSON.parse(readFileSync(`src/content/generated/${n}.json`, 'utf8'));
+const problems = load('problems'), chapters = load('chapters'), mocks = load('mocks');
+const all = [...problems, ...mocks.flatMap((m: any) => [...m.mcqs, ...m.written])];
+
+test('all 68 problems of the notes are there', () => {
+  const n = (c: string, o: string) => problems.filter((p: any) => p.chapter === c && p.origin === o).length;
+  expect(Object.fromEntries(chapters.map((c: any) => [c.id, n(c.id, 'notes')]))).toEqual({ optics: 15, fourier: 12, waves: 13, em: 13, quantum: 15 });
+  expect(Object.fromEntries(chapters.map((c: any) => [c.id, n(c.id, 'extra')]))).toEqual({ optics: 8, fourier: 8, waves: 8, em: 8, quantum: 8 });
+});
+test('every question has steps, an answer and a topic that exists', () => {
+  expect(new Set(all.map((p: any) => p.id)).size).toBe(all.length);
+  for (const p of all) {
+    expect(p.answer, p.id).toBeTruthy();
+    if (p.type !== 'mcq') expect(p.steps.length, p.id).toBeGreaterThan(0);
+    expect(chapters.find((c: any) => c.id === p.chapter).topics.some((t: any) => t.id === p.topic), p.id).toBe(true);
+  }
+});
+test('multiple-choice questions have 4 options, 1 right one and 4 reasons', () => {
+  for (const p of all.filter((x: any) => x.type === 'mcq')) {
+    expect(p.options.length, p.id).toBe(4);
+    expect(p.options.filter((o: any) => o.correct).length, p.id).toBe(1);
+    expect(p.options.every((o: any) => o.why && o.text), p.id).toBe(true);
+    expect(new Set(p.options.map((o: any) => o.text)).size, p.id).toBe(4);
+  }
+});
+test('the right option is not always at the same place', () => {
+  for (const m of mocks) { const k = [0, 0, 0, 0]; m.mcqs.forEach((q: any) => k[q.options.findIndex((o: any) => o.correct)]++); expect(Math.max(...k)).toBeLessThanOrEqual(4); expect(Math.min(...k)).toBeGreaterThan(0); }
+});
+test('mock tests follow the plan', () => {
+  expect(mocks.length).toBe(2);
+  for (const m of mocks) {
+    expect(m.mcqs.length).toBe(10); expect(m.written.length).toBe(12);
+    const n = (c: string) => m.written.filter((p: any) => p.chapter === c).length;
+    expect([n('optics'), n('em'), n('fourier'), n('waves'), n('quantum')]).toEqual([5, 2, 2, 1, 2]);
+    for (const p of m.written) expect(p.steps.reduce((a: number, s: any) => a + s.marks, 0), p.id).toBe(10);
+  }
+});
+test('no question is called a past or official one, and no source reference is left', () => {
+  const files = readdirSync('src/content/generated/lessons').map((f) => readFileSync('src/content/generated/lessons/' + f, 'utf8'));
+  for (const t of [JSON.stringify(all), ...files]) expect(t).not.toMatch(/past (paper|question|exam)|official (question|exam)|\bPDF \d|undefined/i);
+  expect(JSON.stringify(all)).not.toContain('NaN');
+});
