@@ -1,0 +1,33 @@
+---
+interface Props { name: string; label: string }
+const { name, label } = Astro.props;
+const wave = (x: number, y: number) => `M${x} ${y}` + 'q4 -9 8 0t8 0t8 0t8 0t8 0t8 0' + 'h8m-7 -5l7 5l-7 5';
+const coil = (a: number, b: number) => { const n = Math.round((b - a - 20) / 11); return `M${a} 60h10` + Array.from({ length: n }, () => `c4 -22 ${(b - a - 20) / n + 4} -22 ${(b - a - 20) / n} 0c-2 14 -9 14 -7 0m7 0`).join('') + `h10`; };
+---
+{name === 'LensRays' && <svg class="diagram" viewBox="0 0 640 260" role="img" aria-label={label}>
+  <path class="g" d="M20 120H620" /><path class="a" d="M320 28C345 80 345 160 320 212C295 160 295 80 320 28Z" style="fill:var(--surface-2)" />
+  <path class="l" d="M80 120V56m-6 9l6 -10l6 10" /><path class="r" d="M560 120V184m-6 -9l6 10l6 -10" />
+  <path class="r" d="M80 56H320L560 184" style="stroke-width:1.9" /><path d="M80 56L560 184" style="stroke:var(--c3);fill:none;stroke-width:1.9" stroke-dasharray="7 4" />
+  <circle cx="440" cy="120" r="4" fill="var(--text)" /><circle cx="200" cy="120" r="4" fill="var(--text)" />
+  <text x="446" y="110" class="it">F′</text><text x="194" y="145" class="it">F</text><text x="58" y="42">object</text><text x="536" y="206">image</text>
+  <path class="g" d="M82 228H318m-9 -5l9 5l-9 5M91 223l-9 5l9 5M322 228H558m-9 -5l9 5l-9 5M331 223l-9 5l9 5" /><text x="196" y="250" class="it">s</text><text x="436" y="250" class="it">s′</text>
+</svg>}
+{name === 'CoupledMasses' && <svg class="diagram" viewBox="0 0 640 120" role="img" aria-label={label} style="max-width:560px">
+  <path d="M8 20h12v80h-12zM620 20h12v80h-12z" fill="var(--edge)" />
+  <path class="g" d={coil(20, 160)} /><path class="r" d={coil(220, 420)} /><path class="g" d={coil(480, 620)} />
+  <rect class="a" x="160" y="32" width="60" height="56" rx="6" style="fill:var(--surface-2)" /><rect class="a" x="420" y="32" width="60" height="56" rx="6" style="fill:var(--surface-2)" />
+  <text x="182" y="66" class="it">m</text><text x="442" y="66" class="it">m</text><text x="84" y="28" class="it">k</text><text x="310" y="28" class="it">k<tspan dy="5" font-size="13">c</tspan></text><text x="544" y="28" class="it">k</text>
+</svg>}
+{name === 'RcCircuit' && <svg class="diagram" viewBox="0 0 420 190" role="img" aria-label={label} style="max-width:420px">
+  <path class="l" d="M70 72V30H130M210 30H290V84M290 98V160H70V114M290 30H345" /><circle class="l" cx="70" cy="93" r="21" /><path class="l" d="M58 93q6 -13 12 0t12 0" />
+  <rect class="a" x="130" y="19" width="80" height="22" /><path class="a" d="M268 84H312M268 98H312" /><circle cx="290" cy="30" r="4" fill="var(--text)" />
+  <text x="8" y="99" class="it">V<tspan dy="5" font-size="12">in</tspan></text><text x="163" y="64" class="it">R</text><text x="324" y="98" class="it">C</text><text x="352" y="36" class="it">V<tspan dy="5" font-size="12">out</tspan></text>
+</svg>}
+{name === 'ThreeProcesses' && <div class="grid gap-5 sm:grid-cols-3" role="img" aria-label={label}>
+  {['Absorption', 'Spontaneous emission', 'Stimulated emission'].map((t, i) => <div class="text-center" aria-hidden="true">
+    <svg class="diagram" viewBox="0 0 220 130" style="max-width:240px;margin:auto">
+      <path class="l" d="M60 20H160M60 110H160" /><path class="a" d={i ? 'M110 24V102m-6 -9l6 10l6 -10' : 'M110 106V28m-6 9l6 -10l6 10'} />
+      {i !== 1 && <path class="r" d={wave(18, 65)} />}{i === 1 && <path class="r" d={wave(130, 65)} />}{i === 2 && <><path class="r" d={wave(130, 52)} /><path class="r" d={wave(130, 80)} /></>}
+      <circle cx="110" cy={i ? 20 : 110} r="6" fill="var(--c1)" />
+    </svg><span class="text-[14.5px]">{t}</span></div>)}
+</div>}

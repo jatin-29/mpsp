@@ -1,0 +1,17 @@
+---
+import type { Problem } from '../content.config';
+import Blocks from './Blocks.astro';
+import Md from './Md.astro';
+interface Props { p: Problem; guide?: boolean }
+const { p, guide = false } = Astro.props;
+---
+<ol class="steps">
+  {p.steps.map((s, i) => (
+    <li data-reveal={guide ? undefined : i + 1} hidden={!guide}>
+      <h3>{p.type !== 'mcq' && <span>Step {i + 1}. </span>}<Md text={s.title} inline />{guide && s.marks && <small class="tag ml-2">{s.marks} {s.marks === 1 ? 'mark' : 'marks'}</small>}</h3>
+      <Blocks blocks={s.body} />
+    </li>
+  ))}
+</ol>
+<div class="box answer" data-reveal={guide ? undefined : 'end'} hidden={!guide}><h4>Answer</h4><p><Md text={p.answer} inline /></p></div>
+{p.mistake && <div class="box mistakes" data-reveal={guide ? undefined : 'end'} hidden={!guide}><h4>Common mistake</h4><p><Md text={p.mistake} inline /></p></div>}
