@@ -112,6 +112,8 @@
   .diagram .l { stroke: var(--text); fill: none; stroke-width: 2; } .diagram .g { stroke: var(--edge); fill: none; stroke-width: 1.5; } .diagram .a { stroke: var(--c1); fill: none; stroke-width: 2.4; } .diagram .r { stroke: var(--c2); fill: none; stroke-width: 2.4; }
 
   /* demo */
+  .topic-qs { margin: 2.2em 0 2.6em; padding-top: 14px; border-top: 1px solid var(--border); }
+  .credit { margin-top: 26px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); font-size: 13.5px; line-height: 1.55; color: var(--muted); max-width: 70ch; } .credit p { margin: 0; } .credit p + p { margin-top: 6px; } .credit a { text-decoration: underline; }
   .demo { padding: 16px 18px; margin: 1.8em 0; font-size: 15px; line-height: 1.5; border-top: 4px solid var(--accent); }
   .demo h3 { font-size: 17px; margin: 0; } .demo .diagram, .demo .dplot { background: var(--bg); border-radius: 10px; margin: 12px 0; touch-action: pan-y; }
   .demo .ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 22px; } .demo .ctl label { display: grid; grid-template-columns: 1fr auto; } .demo .ctl input { grid-column: 1 / -1; }

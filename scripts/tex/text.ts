@@ -73,6 +73,8 @@ export function toMd(s: string, h: Hooks): string {
       if (/^\S/.test(s.slice(i)) && /[.:!?$)]$/.test(inner) && /^\w/.test(s.slice(i))) out += ' ';
       continue;
     }
+    // \fig{Name}{caption}: a drawing made for this site, listed in figures.json
+    if (cmd === 'fig') { const [name, a] = readArg(s, i), [cap, n] = readArg(s, a); out += `\n\n${h.figure('@' + name, clean(toMd(cap, h)))}\n\n`; i = n; continue; }
     if (cmd === 'renewcommand') { i = readArg(s, readArg(s, i)[1])[1]; continue; }
     if (cmd === 'section' || cmd === 'subsection') { const [g, n] = readArg(s, i); h.section?.(toMd(g, h), cmd === 'section' ? 2 : 3); out += `\n\n${cmd === 'section' ? '##' : '###'} ${toMd(g, h)}\n\n`; i = n; continue; }
     if (cmd === 'quad' || cmd === 'qquad') { out += '\u2003'; continue; }

@@ -1,35 +1,3 @@
-\section{Where the quantum and device formulas come from}
-\subsection{Tunnelling through a barrier}
-Let the barrier have height $V>E$ and lie between $x=0$ and $x=a$. Use $k=\sqrt{2mE}/\hbar$ and $\kappa=\sqrt{2m(V-E)}/\hbar$. The solutions are
-\[\text{left: }e^{ikx}+re^{-ikx},\qquad\text{inside: }Ce^{\kappa x}+De^{-\kappa x},\qquad\text{right: }te^{ikx}.\]
-\textbf{Match at $x=a$.} Write $u=te^{ika}$. Continuous $\psi$ and $\psi'$ give
-\[Ce^{\kappa a}+De^{-\kappa a}=u,\qquad Ce^{\kappa a}-De^{-\kappa a}=\frac{ik}\kappa u.\]
-Add and subtract:
-\[C=\frac u2\left(1+\frac{ik}\kappa\right)e^{-\kappa a},\qquad D=\frac u2\left(1-\frac{ik}\kappa\right)e^{\kappa a}.\]
-\textbf{Match at $x=0$.} The conditions are $1+r=C+D$ and $ik(1-r)=\kappa(C-D)$. Divide the second by $ik$ and add, so that $r$ drops out:
-\[2=C\left(1-\frac{i\kappa}k\right)+D\left(1+\frac{i\kappa}k\right).\]
-Put in $C$ and $D$. The products of the brackets are $2\pm i\left(\frac k\kappa-\frac\kappa k\right)$, so
-\[\frac1u=\cosh\kappa a-\frac i2\left(\frac k\kappa-\frac\kappa k\right)\sinh\kappa a.\]
-\textbf{Take the square.} With $T=|u|^2$ and $\cosh^2=1+\sinh^2$:
-\[\frac1T=1+\sinh^2\kappa a\left[1+\frac14\left(\frac k\kappa-\frac\kappa k\right)^2\right]=1+\frac14\left(\frac k\kappa+\frac\kappa k\right)^2\sinh^2\kappa a.\]
-Now $\left(\frac k\kappa+\frac\kappa k\right)^2=\dfrac{(k^2+\kappa^2)^2}{k^2\kappa^2}=\dfrac{V^2}{E(V-E)}$, so
-\[\boxed{T=\left[1+\frac{V^2\sinh^2\kappa a}{4E(V-E)}\right]^{-1}}\]
-For a thick barrier $\sinh\kappa a\approx\frac12e^{\kappa a}$. Then $T\approx\dfrac{16E(V-E)}{V^2}\,e^{-2\kappa a}$.
-\subsection{Einstein coefficients}
-In thermal equilibrium the number of upward and downward transitions is the same. With the energy density $\rho$ of the light:
-\[N_1B_{12}\rho=N_2A_{21}+N_2B_{21}\rho.\]
-Solve for $\rho$ and use $N_1/N_2=e^{h\nu/k_BT}$ (equal degeneracy):
-\[\rho=\frac{A_{21}/B_{21}}{(B_{12}/B_{21})\,e^{h\nu/k_BT}-1}.\]
-This must be Planck's law, $\rho=\dfrac{8\pi h\nu^3}{c^3}\dfrac1{e^{h\nu/k_BT}-1}$, at every temperature. So $B_{12}=B_{21}$ and $A_{21}/B_{21}=8\pi h\nu^3/c^3$.
-\subsection{Width of the depletion region}
-Near the junction the mobile charges are gone. The p side has the charge density $-eN_A$ up to the depth $x_p$. The n side has $+eN_D$ up to the depth $x_n$. The total charge is zero, so $N_Ax_p=N_Dx_n$.
-
-Gauss's law $\dd E/\dd x=\rho/\varepsilon$ gives a field whose size rises in a straight line, has its peak at the junction, and falls in a straight line. The peak is $E_m=eN_Dx_n/\varepsilon$. The voltage is the area of this triangle:
-\[V=\tfrac12E_mW,\qquad W=x_n+x_p.\]
-From $N_Ax_p=N_Dx_n$ we get $x_n=\dfrac{N_A}{N_A+N_D}W$. Put it in:
-\[V=\frac e{2\varepsilon}\,\frac{N_AN_D}{N_A+N_D}\,W^2\ \Rightarrow\ W=\sqrt{\frac{2\varepsilon V}e\left(\frac1{N_A}+\frac1{N_D}\right)}.\]
-Here $V$ is the built-in voltage at zero bias. Reverse bias adds to it.
-
 \begin{prob}{Photons from a laser pointer}
 \meta{topic=photons; difficulty=1; value=3.19e15; tol=0.02; unit=photons per second; idea=Divide the power by the energy of one photon.; mistake=Using the photon energy in eV together with a power in watts.}
 A laser pointer emits $1.0\U{mW}$ at $633\U{nm}$. How many photons leave it each second? (Type it as 1.2e15.)

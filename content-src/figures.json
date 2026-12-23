@@ -79,5 +79,37 @@
   "component": "ThreeProcesses",
   "alt": "Three two-level diagrams. Absorption: a photon arrives and the atom goes up. Spontaneous emission: the atom goes down and one photon leaves. Stimulated emission: one photon arrives, the atom goes down, and two photons leave.",
   "sha": "54a2858e"
+ },
+ "BlockSprings": {
+  "component": "BlockSprings",
+  "alt": "A block M between two walls. The left spring has the constant K, the right spring 2K."
+ },
+ "TwoBeads": {
+  "component": "TwoBeads",
+  "alt": "A string between two fixed ends with two beads. The three pieces have the length a. The beads are at the heights y1 and y2."
+ },
+ "BentWire": {
+  "component": "BentWire",
+  "alt": "Left: a straight vertical wire with current I up, and a point X at the distance R to its right. Right: the lower half of the wire is vertical, the upper half runs to the left, away from X."
+ },
+ "FallingLoop": {
+  "component": "FallingLoop",
+  "alt": "A region with a magnetic field into the page. Loop I enters it from above, loop II is completely inside, loop III leaves it at the bottom."
+ },
+ "FibreRay": {
+  "component": "FibreRay",
+  "alt": "A ray enters a fibre from air at the angle theta a, is bent towards the axis, and is reflected totally at the wall between core n1 and cladding n2."
+ },
+ "DoubleSlit": {
+  "component": "DoubleSlit",
+  "alt": "Two slits at the distance d. Two parallel rays leave at the angle theta. The lower one has the extra path d sin theta."
+ },
+ "ThinFilm": {
+  "component": "ThinFilm",
+  "alt": "A film of thickness t and index n between air and another material. One ray is reflected at the top, one at the bottom."
+ },
+ "PnBands": {
+  "component": "PnBands",
+  "alt": "Energy bands of a p-n junction. Both bands are higher on the p side and go down to the n side. The Fermi level is a flat line."
  }
 }

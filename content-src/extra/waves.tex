@@ -1,21 +1,3 @@
-\section{Where the formulas come from}
-\subsection{Why equal roots need the extra term}
-Take $\ddot x+\gamma\dot x+\omega_0^2x=0$ with two roots $r$ and $r+\varepsilon$ that are almost equal. Any sum of the two solutions is a solution. Choose this one:
-\[x=\frac{e^{(r+\varepsilon)t}-e^{rt}}\varepsilon=e^{rt}\,\frac{e^{\varepsilon t}-1}\varepsilon.\]
-For small $\varepsilon$ we have $e^{\varepsilon t}\approx1+\varepsilon t$, so $x\to te^{rt}$. This is the second solution when the roots are equal. The general solution is $x=(A+Bt)e^{rt}$.
-\subsection{Width of a resonance}
-The average power taken from the force is proportional to
-\[P(\omega)\propto\frac{\gamma\omega^2}{(\omega_0^2-\omega^2)^2+\gamma^2\omega^2}.\]
-Close to a sharp resonance $\omega\approx\omega_0$, so
-\[\omega_0^2-\omega^2=(\omega_0-\omega)(\omega_0+\omega)\approx2\omega_0(\omega_0-\omega).\]
-Put this in and cancel $\omega_0^2$:
-\[P\propto\frac\gamma{4(\omega_0-\omega)^2+\gamma^2}.\]
-The power is half of its peak when $4(\omega_0-\omega)^2=\gamma^2$, which means $\omega=\omega_0\pm\gamma/2$. The full width is $\Delta\omega=\gamma$. This shape is called a Lorentzian. The same shape appears for spectral lines.
-\subsection{Group velocity}
-Add two waves with almost the same frequency, $\omega\pm\Delta\omega$ and $k\pm\Delta k$. Use $\cos a+\cos b=2\cos\frac{a+b}2\cos\frac{a-b}2$:
-\[y=2A\cos(\Delta k\,x-\Delta\omega\,t)\cos(kx-\omega t).\]
-The second factor is the fast wave. It moves at $v_p=\omega/k$. The first factor is the slow envelope. It moves at $\Delta\omega/\Delta k$. For a very small difference this becomes $v_g=\dd\omega/\dd k$. Energy and signals travel with the envelope.
-
 \begin{prob}{Small oscillations in a valley}
 \meta{topic=shm; difficulty=2; value=0.993; tol=0.02; unit=s; idea=Find the minimum with $V'=0$. Close to it the particle moves as if on a spring with $k=V''$.; mistake=Taking $V''$ at $x=0$ and not at the minimum.}
 A particle with $m=0.50\U{kg}$ moves along $x>0$ in the potential $V=V_0\left(\dfrac{x^2}{a^2}+\dfrac{a^2}{x^2}\right)$ with $V_0=0.10\U{J}$ and $a=0.20\U{m}$. Find the period of small oscillations in seconds.

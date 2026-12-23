@@ -18,7 +18,7 @@ test('written problem: steps appear one by one, progress survives a reload', asy
   await page.reload();
   await expect(page.locator('.right a[aria-current=page]')).toHaveClass(/st-solved/);
   await page.goto('progress/');
-  await expect(page.getByText(/^1 solved, 0 to review, 22 new/)).toBeVisible();
+  await expect(page.getByText(/^1 solved, 0 to review, 30 new/)).toBeVisible();
 });
 test('multiple choice: wrong answer is explained and goes to review', async ({ page }) => {
   await page.goto('practice/optics-x05/');
@@ -40,12 +40,12 @@ test('numerical: tolerance, bad input and powers of ten', async ({ page }) => {
 });
 test('filters live in the address and Next stays inside the list', async ({ page }) => {
   await page.goto('practice/');
-  await expect(page.getByText('108 of 108 questions')).toBeVisible();
+  await expect(page.getByText('142 of 142 questions')).toBeVisible();
   await page.getByRole('checkbox', { name: /Optics and Lens Design/ }).check();
   await page.getByRole('checkbox', { name: /Multiple choice/ }).check();
   await expect(page).toHaveURL(/ch=optics.*type=mcq|type=mcq.*ch=optics/);
-  await expect(page.getByText('4 of 108 questions')).toBeVisible();
-  await page.reload(); await expect(page.getByText('4 of 108 questions')).toBeVisible();
+  await expect(page.getByText('4 of 142 questions')).toBeVisible();
+  await page.reload(); await expect(page.getByText('4 of 142 questions')).toBeVisible();
   await page.locator('.q-list a').first().click();
   await expect(page).toHaveURL(/optics-x05\/\?/);
   await expect(page.locator('.right a[aria-current=page]')).toBeVisible();
@@ -98,6 +98,13 @@ test('demo, calculator, formula search, site search and theme', async ({ page })
   await page.goto('search/?q=tunnelling'); await expect(page.locator('#hits a').first()).toBeVisible();
   const href = await page.locator('#hits a').first().getAttribute('href'); expect((await page.request.get(new URL(href!, page.url()).href)).status()).toBe(200);
   const was = await page.locator('html').getAttribute('data-theme'); await page.getByRole('button', { name: /theme/i }).click(); await page.reload(); expect(await page.locator('html').getAttribute('data-theme')).not.toBe(was);
+});
+test('an MIT question shows its credit and can be found by its source', async ({ page }) => {
+  await page.goto('practice/optics-m01/');
+  const credit = page.locator('.credit');
+  await expect(credit).toContainText('MIT OpenCourseWare'); await expect(credit.getByRole('link', { name: 'CC BY-NC-SA 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc-sa/4.0/');
+  await page.goto('practice/?origin=mit'); await expect(page.getByText('34 of 142 questions')).toBeVisible();
+  await page.goto('learn/optics/'); await expect(page.locator('body')).not.toContainText(/extra question/i);
 });
 test('every internal link and anchor works, and no page has a script error', async ({ page, request }) => {
   test.setTimeout(60_000);

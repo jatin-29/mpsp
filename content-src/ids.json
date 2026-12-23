@@ -126,5 +126,49 @@
     "A smaller box": "quantum-x06",
     "Three levels or four": "quantum-x07",
     "Reverse bias": "quantum-x08"
+  },
+  "optics-mit": {
+    "Fish, light beam and fly": "optics-m01",
+    "Plate between two materials": "optics-m02",
+    "Thick lens and candle": "optics-m03",
+    "Single-lens imaging system": "optics-m04",
+    "Point source in front of a metal mirror": "optics-m05",
+    "Oil film on a lake": "optics-m06",
+    "Calcite wave plates": "optics-m07",
+    "Two polarisers and a quarter-wave plate": "optics-m08"
+  },
+  "fourier-mit": {
+    "Fourier coefficients without integrals": "fourier-m01",
+    "Three simple transforms": "fourier-m02",
+    "Solve a differential equation with the transform": "fourier-m03",
+    "At which frequency is the output one third?": "fourier-m04",
+    "Different cosines, same samples": "fourier-m05",
+    "Sample and rebuild a cosine": "fourier-m06",
+    "Data rate of a long fibre": "fourier-m07"
+  },
+  "waves-mit": {
+    "Block between two springs": "waves-m01",
+    "Small oscillations in a potential": "waves-m02",
+    "Traffic light in a storm": "waves-m03",
+    "Two beads on a string": "waves-m04",
+    "Organ pipe": "waves-m05",
+    "Long and short water waves": "waves-m06"
+  },
+  "em-mit": {
+    "From a capacitor into a magnetic field": "em-m01",
+    "Field of a straight and of a bent wire": "em-m02",
+    "Two current loops": "em-m03",
+    "Pulling the plates of a capacitor apart": "em-m04",
+    "Loop falling through a magnetic field": "em-m05",
+    "Fields of sunlight": "em-m06",
+    "Radio wave in the ionosphere": "em-m07"
+  },
+  "quantum-mit": {
+    "Photons of light, of a microwave oven and of a laser": "quantum-m01",
+    "Double slit with electrons": "quantum-m02",
+    "Photons from the sun": "quantum-m03",
+    "Superposition in the infinite well": "quantum-m04",
+    "Pump power at the laser threshold": "quantum-m05",
+    "Band gap and current of an LED": "quantum-m06"
   }
 }

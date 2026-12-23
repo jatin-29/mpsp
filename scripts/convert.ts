@@ -18,16 +18,20 @@ const CHAPTERS = [
 type Block = { type: 'md'; text: string } | { type: 'figure'; name: string; caption: string };
 interface Step { title: string; body: Block[]; marks?: number }
 interface Problem {
-  id: string; chapter: string; n: number; title: string; origin: 'notes' | 'extra' | 'mock'; topic: string; type: 'written' | 'numerical' | 'mcq';
+  id: string; chapter: string; n: number; title: string; origin: 'original' | 'mit' | 'mock'; topic: string; type: 'written' | 'numerical' | 'mcq';
   difficulty: number; section: string; question: Block[]; steps: Step[]; answer: string; idea: string; mistake: string;
-  options?: { text: string; why: string; correct: boolean }[]; value?: number; tolerance?: number; unit?: string;
+  options?: { text: string; why: string; correct: boolean }[]; value?: number; tolerance?: number; unit?: string; source?: Source;
 }
+/** Credit of an MIT OpenCourseWare question. Shown on the question page. */
+interface Source { id: string; course: string; term: string; by: string; ref: string; url: string; home: string; changes: string; solution: 'mit' | 'site' }
+type From = 'notes' | 'extra' | 'mit';
 
 const ids: Record<string, Record<string, string>> = json('content-src/ids.json');
 const meta: Record<string, { topic: string; difficulty: number; idea: string; mistake: string }> = json('content-src/meta.json');
 const figures: Record<string, { component?: string; alt: string; sha?: string }> = json('content-src/figures.json');
 const topics: Record<string, { id: string; title: string; section: string }[]> = json('content-src/topics.json');
 const demos: Record<string, string> = json('content-src/demos.json');
+const courses: Record<string, { course: string; term: string; by: string; slug: string }> = json('content-src/mit/courses.json');
 const patches: { file: string; find: string; replace: string }[] = json('content-src/patches.json');
 
 const charts: Record<string, ChartData & { alt: string }> = {};
@@ -45,6 +49,11 @@ const inline = (s: string) => clean(toMd(s, { figure: () => { throw new TexError
 function figureMaker(prefix: string) {
   let c = 0, f = 0;
   return (tikz: string): string => {
+    if (tikz[0] === '@') {
+      const e = figures[tikz.slice(1)];
+      if (!e?.alt || !e.component) throw new TexError(`figures.json has no entry for ${tikz.slice(1)}`);
+      return tikz.slice(1);
+    }
     const isChart = /\\begin\{(axis|semilogxaxis)\}/.test(tikz);
     const name = isChart ? `${prefix}-chart-${++c}` : `${prefix}-fig-${++f}`;
     const entry = figures[name];
@@ -62,8 +71,8 @@ function blocks(tex: string, fig: (t: string) => string): Block[] {
   return md.split(/@@(\d+)@@/).flatMap((p, i): Block[] => (i % 2 ? [found[+p]] : p.trim() ? [{ type: 'md', text: p.trim() }] : []));
 }
 
-function parseMeta(body: string): [Record<string, string>, string] {
-  const m = /^\s*\\meta/.exec(body);
+function parseMeta(body: string, cmd = 'meta'): [Record<string, string>, string] {
+  const m = new RegExp(`^\\s*\\\\${cmd}(?![a-z])`).exec(body);
   if (!m) return [{}, body];
   const [a, n] = readArg(body, m[0].length);
   const { head, parts } = splitTop(a, /^;/);
@@ -114,19 +123,26 @@ function problemId(key: string, prefix: string, title: string): string {
   return map[title];
 }
 
+function parseSource(body: string): [Source, string] {
+  const [m, rest] = parseMeta(body, 'mit');
+  const c = courses[m.course];
+  if (!c) throw new TexError(`unknown MIT course "${m.course}"`);
+  if (!m.id || !m.ref || !m.file || !m.changes || !['mit', 'site'].includes(m.sol)) throw new TexError('\\mit needs id, ref, file, changes and sol=mit or sol=site');
+  const home = `https://ocw.mit.edu/courses/${c.slug}/`;
+  return [{ id: m.id, course: `${m.course} ${c.course}`, term: c.term, by: c.by, ref: m.ref, url: `${home}resources/${m.file}/`, home, changes: inline(m.changes), solution: m.sol as 'mit' | 'site' }, rest];
+}
+
 function finish(p: Omit<Problem, 'topic' | 'difficulty' | 'idea' | 'mistake'>, m: Record<string, string>): Problem {
-  const x = p.origin === 'notes' ? meta[p.id] : { topic: m.topic, difficulty: Number(m.difficulty ?? 2), idea: m.idea ? inline(m.idea) : '', mistake: m.mistake ? inline(m.mistake) : '' };
+  const x = meta[p.id] ?? { topic: m.topic, difficulty: Number(m.difficulty ?? 2), idea: m.idea ? inline(m.idea) : '', mistake: m.mistake ? inline(m.mistake) : '' };
   if (!x) throw new TexError(`meta.json has no entry for ${p.id}`);
   if (!topics[p.chapter]?.some((t) => t.id === x.topic)) throw new TexError(`${p.id}: unknown topic "${x.topic}"`);
   if (p.type !== 'mcq' && p.origin !== 'mock' && (!x.idea || !x.mistake)) throw new TexError(`${p.id} needs an idea and a common mistake`);
   return { ...p, ...x };
 }
 
-function lesson(ch: (typeof CHAPTERS)[number], tex: string, origin: 'notes' | 'extra') {
-  let n = problems.filter((p) => p.chapter === ch.id).length;
+function lesson(ch: (typeof CHAPTERS)[number], tex: string, from: From) {
   let section = '';
-  const fig = figureMaker(origin === 'notes' ? ch.id : `${ch.id}-extra`);
-  const own: string[] = [];
+  const fig = figureMaker(from === 'notes' ? ch.id : `${ch.id}-${from}`);
   const md = toMd(tex, {
     section: (t) => { section = slug(t); },
     figure: (t, caption) => `<Figure name="${fig(t)}" caption={${JSON.stringify(caption)}} />`,
@@ -139,20 +155,58 @@ function lesson(ch: (typeof CHAPTERS)[number], tex: string, origin: 'notes' | 'e
     warn: (body) => { mistakes[ch.id] = clean(toMd(body, { figure: () => '' })); return `<!--warn-->`; },
     problem: (env, rawTitle, body) => {
       const title = inline(rawTitle);
-      const id = problemId(origin === 'notes' ? ch.id : `${ch.id}-extra`, origin === 'notes' ? `${ch.id}-` : `${ch.id}-x`, rawTitle);
+      const id = problemId(from === 'notes' ? ch.id : `${ch.id}-${from}`, `${ch.id}-${{ notes: '', extra: 'x', mit: 'm' }[from]}`, rawTitle);
       try {
-        const { m, ...q } = parseProblem(env, body, fig);
-        const p = finish({ id, chapter: ch.id, n: ++n, title, origin, type: env === 'mcq' ? 'mcq' : m.value ? 'numerical' : 'written', section: '', ...q,
+        const [source, rest] = from === 'mit' ? parseSource(body) : [undefined, body];
+        const { m, ...q } = parseProblem(env, rest, fig);
+        const p = finish({ id, chapter: ch.id, n: 0, title, origin: source ? 'mit' : 'original', ...(source ? { source } : {}), type: env === 'mcq' ? 'mcq' : m.value ? 'numerical' : 'written', section: '', ...q,
           ...(m.value ? { value: Number(m.value), tolerance: Number(m.tol ?? 0.02), unit: m.unit ?? '' } : {}) }, m);
-        p.section = origin === 'notes' ? section : topics[ch.id].find((t) => t.id === p.topic)!.section;
+        p.section = topics[ch.id].find((t) => t.id === p.topic)!.section;
         problems.push(p);
       } catch (e) { throw new TexError(`${id} (${title}): ${(e as Error).message}`); }
-      own.push(id);
-      if (origin === 'extra') return '';
-      return `<ProblemCard id="${id}" />` + (demos[id] ? `\n\n<Demo name="${demos[id]}" />` : '');
+      return demos[id] ? `<Demo name="${demos[id]}" />` : '';
     },
   });
   return clean(md);
+}
+
+/** Splits a lesson at its "##" headings and at every heading that starts a topic. */
+function sections(md: string, starts: Set<string>) {
+  const out: { slug: string; text: string }[] = [{ slug: '', text: '' }];
+  for (const line of md.split('\n')) {
+    const h = /^(##|###) (.+)$/.exec(line);
+    if (h && (h[1] === '##' || starts.has(slug(h[2])))) out.push({ slug: slug(h[2]), text: line + '\n' });
+    else out.at(-1)!.text += line + '\n';
+  }
+  return out;
+}
+
+/** Joins the short text of the notes, the detailed theory of each topic, and the questions of that topic. */
+function assemble(ch: string, main: string, theoryTex: string): string {
+  const list = topics[ch];
+  const segs = sections(main, new Set(list.map((t) => t.section)));
+  const { head, parts } = splitTop(theoryTex, /^\\topic\b/);
+  if (head.trim()) throw new TexError('Theory text before the first \\topic');
+  let last = segs[0];
+  const theory = Object.fromEntries(parts.map(({ body }) => { const [id, n] = readArg(body, 0); return [id, body.slice(n)]; }));
+  const names = [...list.map((t) => t.id), ...Object.keys(theory).filter((k) => !list.some((t) => t.id === k))];
+  let n = 0;
+  for (const id of names) {
+    const t = list.find((x) => x.id === id), at = t?.section ?? id;
+    let seg = segs.find((s) => s.slug === at);
+    if (!seg && t && slug(t.title) === at) { seg = { slug: at, text: `## ${t.title}\n` }; segs.splice(segs.indexOf(last) + 1, 0, seg); }
+    if (!seg) throw new TexError(`theory: no section "${at}"`);
+    if (!theory[id]) throw new TexError(`theory: topic "${id}" has no detailed theory`);
+    const fig = figureMaker(`${ch}-theory`);
+    seg.text += '\n' + clean(toMd(theory[id], { figure: (x, caption) => `<Figure name="${fig(x)}" caption={${JSON.stringify(caption)}} />` })) + '\n';
+    if (!t) continue;
+    last = seg;
+    const rank = (p: Problem) => (p.origin === 'mit' ? 2 : p.id.includes('-x') ? 1 : 0);
+    const own = problems.filter((p) => p.chapter === ch && p.topic === id).sort((a, b) => rank(a) - rank(b));
+    own.forEach((p) => { p.n = ++n; });
+    seg.text += `\n<Questions title={${JSON.stringify(t.title)}} ids={${JSON.stringify(own.map((p) => p.id))}} />\n`;
+  }
+  return segs.map((s) => s.text).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 function readSource(path: string) {
@@ -173,10 +227,9 @@ function main() {
       const [summary, b] = readArg(tex, a);
       const title = readArg(tex, tex.indexOf('\\booktitle}') + 11)[0];
       const main = lesson(ch, tex.slice(b, tex.indexOf('\\end{document}')), 'notes');
-      const extraPath = `content-src/extra/${ch.id}.tex`;
-      const extra = existsSync(extraPath) ? lesson(ch, readSource(extraPath), 'extra') : '';
+      for (const from of ['extra', 'mit'] as const) if (lesson(ch, readSource(`content-src/${from}/${ch.id}.tex`), from).trim()) throw new TexError(`${from}/${ch.id}.tex has text outside a question`);
       if (!main.includes('<!--warn-->')) throw new TexError('No list of common mistakes');
-      lessons[ch.id] = main.replace('<!--warn-->', () => `${extra}\n\n## Common mistakes\n\n<Mistakes>\n\n${mistakes[ch.id]}\n\n</Mistakes>`);
+      lessons[ch.id] = assemble(ch.id, main.replace('<!--warn-->', ''), readSource(`content-src/theory/${ch.id}.tex`)) + (`\n\n## Common mistakes\n\n<Mistakes>\n\n${mistakes[ch.id]}\n\n</Mistakes>`);
       chapters.push({ id: ch.id, order: ch.order, title, summary: inline(summary), topics: topics[ch.id] });
     } catch (e) { throw new TexError(`${ch.id}: ${(e as Error).message}`); }
   }
@@ -213,6 +266,7 @@ function main() {
   mkdirSync(`${OUT}/lessons`, { recursive: true });
   const write = (name: string, data: unknown) => writeFileSync(`${OUT}/${name}.json`, JSON.stringify(data, null, 1));
   write('chapters', chapters);
+  problems.sort((a, b) => CHAPTERS.findIndex((c) => c.id === a.chapter) - CHAPTERS.findIndex((c) => c.id === b.chapter) || a.n - b.n);
   write('problems', problems);
   write('formulas', formulas);
   write('mistakes', mistakes);
@@ -221,7 +275,7 @@ function main() {
   for (const [id, md] of Object.entries(lessons)) writeFileSync(`${OUT}/lessons/${id}.mdx`, md + '\n');
   if (idsChanged) writeFileSync('content-src/ids.json', JSON.stringify(ids, null, 2) + '\n');
   const count = (o: string) => problems.filter((p) => p.origin === o).length;
-  console.log(`convert: ${count('notes')} problems from the notes, ${count('extra')} extra, ${formulas.length} formula boxes, ${Object.keys(charts).length} charts, ${mocks.length} mocks`);
+  console.log(`convert: ${count('original')} original questions, ${count('mit')} from MIT OpenCourseWare, ${formulas.length} formula boxes, ${Object.keys(charts).length} charts, ${mocks.length} mocks`);
 }
 
 try { main(); } catch (e) {

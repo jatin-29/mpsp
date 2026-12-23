@@ -6,18 +6,18 @@ import FormulaBox from '../../components/FormulaBox.astro';
 import { ReadButton } from '../../components/HomePanel';
 import Md from '../../components/Md.astro';
 import Mistakes from '../../components/Mistakes.astro';
-import ProblemCard from '../../components/ProblemCard.astro';
+import Questions from '../../components/Questions.astro';
 import Table from '../../components/Table.astro';
 import Base from '../../layouts/Base.astro';
-import { chapters, problems, url } from '../../lib/site';
+import { chapters, url } from '../../lib/site';
 export async function getStaticPaths() {
   const l = await chapters();
   return l.map((c, i) => ({ params: { chapter: c.id }, props: { c, prev: l[i - 1], next: l[i + 1] } }));
 }
 const { c, prev, next } = Astro.props;
 const { Content, headings } = await render((await getEntry('lessons', c.id))!);
-const extra = (await problems()).filter((p) => p.data.chapter === c.id && p.data.origin === 'extra');
-const toc = [...headings.filter((h) => h.depth <= 3), ...(extra.length ? [{ depth: 2, slug: 'extra-practice', text: 'Extra practice' }] : [])];
+const topics = new Set(c.data.topics.map((t) => t.section));
+const toc = headings.filter((h) => h.depth === 2 || topics.has(h.slug));
 ---
 <Base title={c.data.title} description={c.data.summary} ch={c.id}>
   <div class="lesson">
@@ -32,8 +32,7 @@ const toc = [...headings.filter((h) => h.depth <= 3), ...(extra.length ? [{ dept
         <p class="muted mt-2 text-[17px]"><Md text={c.data.summary} inline /></p>
       </header>
       <div class="prose">
-        <Content components={{ Demo, Figure, FormulaBox, Mistakes, ProblemCard, Table }} />
-        {extra.length > 0 && <><h2 id="extra-practice">Extra practice</h2><p>New original questions on the points that tests ask most, including multiple choice.</p>{extra.map((p) => <ProblemCard id={p.id} />)}</>}
+        <Content components={{ Demo, Figure, FormulaBox, Mistakes, Questions, Table }} />
       </div>
       <div class="mt-10 flex max-w-[70ch] flex-wrap items-center justify-between gap-3" data-no-index>
         <ReadButton client:visible id={c.id} title={c.data.title} />

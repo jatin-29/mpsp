@@ -12,10 +12,10 @@
   "fourier": [
     { "id": "series", "title": "Fourier series", "section": "fourier-series" },
     { "id": "transform", "title": "Fourier transform", "section": "fourier-transform-pairs-and-properties" },
-    { "id": "pulses", "title": "Linewidth and short pulses", "section": "fourier-transform-pairs-and-properties" },
+    { "id": "pulses", "title": "Line width and short pulses", "section": "line-width-and-short-pulses" },
     { "id": "fourier-optics", "title": "Fourier optics", "section": "fourier-transforms-in-optics" },
     { "id": "circuits", "title": "Filters, resonance and op-amps", "section": "circuits" },
-    { "id": "sampling", "title": "Sampling and aliasing", "section": "circuits" }
+    { "id": "sampling", "title": "Sampling and aliasing", "section": "sampling-and-aliasing" }
   ],
   "waves": [
     { "id": "ode", "title": "Differential equations", "section": "solving-the-differential-equations-you-will-meet" },
@@ -34,7 +34,7 @@
   "quantum": [
     { "id": "photons", "title": "Photons and matter waves", "section": "photons-and-matter-waves" },
     { "id": "schrodinger", "title": "Schrödinger equation", "section": "schrödinger-equation" },
-    { "id": "atoms", "title": "Quantum oscillator and hydrogen", "section": "schrödinger-equation" },
+    { "id": "atoms", "title": "Quantum oscillator and hydrogen", "section": "quantum-oscillator-and-hydrogen" },
     { "id": "lasers", "title": "Lasers", "section": "lasers" },
     { "id": "devices", "title": "Semiconductors and devices", "section": "semiconductors-and-photonic-devices" }
   ]

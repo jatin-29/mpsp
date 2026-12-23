@@ -4,7 +4,7 @@ interface Ch { id: string; title: string; topics: { id: string; title: string }[
 const GROUPS: [keyof Filter & ('status' | 'type' | 'origin'), string, [string, string][]][] = [
   ['status', 'Status', [['new', 'New'], ['solved', 'Solved'], ['review', 'Review again'], ['bookmarked', 'Bookmarked'], ['notes', 'With notes']]],
   ['type', 'Type', [['written', 'Written'], ['numerical', 'Numerical'], ['mcq', 'Multiple choice']]],
-  ['origin', 'Set', [['notes', 'Main 68 problems'], ['extra', 'Extra practice']]],
+  ['origin', 'Source', [['original', 'Original'], ['mit', 'MIT OpenCourseWare']]],
 ];
 export default function Filters({ chapters }: { chapters: Ch[] }) {
   const [f, set] = useFilter(), items = useIndex(), [p] = useProgress();

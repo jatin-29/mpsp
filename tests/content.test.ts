@@ -4,10 +4,24 @@ const load = (n: string) => JSON.parse(readFileSync(`src/content/generated/${n}.
 const problems = load('problems'), chapters = load('chapters'), mocks = load('mocks');
 const all = [...problems, ...mocks.flatMap((m: any) => [...m.mcqs, ...m.written])];
 
-test('all 68 problems of the notes are there', () => {
-  const n = (c: string, o: string) => problems.filter((p: any) => p.chapter === c && p.origin === o).length;
-  expect(Object.fromEntries(chapters.map((c: any) => [c.id, n(c.id, 'notes')]))).toEqual({ optics: 15, fourier: 12, waves: 13, em: 13, quantum: 15 });
-  expect(Object.fromEntries(chapters.map((c: any) => [c.id, n(c.id, 'extra')]))).toEqual({ optics: 8, fourier: 8, waves: 8, em: 8, quantum: 8 });
+test('all 68 problems of the notes are there, and the others', () => {
+  const n = (c: string, o: string) => problems.filter((p: any) => p.chapter === c && new RegExp(`^${c}-${o}\\d+$`).test(p.id)).length;
+  expect(Object.fromEntries(chapters.map((c: any) => [c.id, n(c.id, '')]))).toEqual({ optics: 15, fourier: 12, waves: 13, em: 13, quantum: 15 });
+  expect(Object.fromEntries(chapters.map((c: any) => [c.id, n(c.id, 'x')]))).toEqual({ optics: 8, fourier: 8, waves: 8, em: 8, quantum: 8 });
+  expect(Object.fromEntries(chapters.map((c: any) => [c.id, n(c.id, 'm')]))).toEqual({ optics: 8, fourier: 7, waves: 6, em: 7, quantum: 6 });
+});
+test('every MIT question has its credit, and only these', () => {
+  for (const p of all) {
+    expect(p.origin === 'mit', p.id).toBe(/-m\d+$/.test(p.id)); expect(Boolean(p.source), p.id).toBe(p.origin === 'mit');
+    if (p.source) { for (const k of ['by', 'course', 'term', 'ref', 'changes']) expect(p.source[k], `${p.id} ${k}`).toBeTruthy(); expect(p.source.url, p.id).toMatch(/^https:\/\/ocw\.mit\.edu\/courses\/[a-z0-9-]+\/resources\/[a-z0-9_]+\/$/); }
+  }
+});
+test('every topic has a detailed theory and its questions right after it', () => {
+  for (const c of chapters) {
+    const l = readFileSync(`src/content/generated/lessons/${c.id}.mdx`, 'utf8').split(/<Questions /);
+    expect(l.length - 1, c.id).toBe(c.topics.length);
+    for (let i = 0; i < c.topics.length; i++) { expect(l[i].split(/\s+/).length, `${c.id} ${c.topics[i].id}`).toBeGreaterThan(250); expect(l[i].match(/^### /gm)?.length ?? 0, `${c.id} ${c.topics[i].id}`).toBeGreaterThan(1); }
+  }
 });
 test('every question has steps, an answer and a topic that exists', () => {
   expect(new Set(all.map((p: any) => p.id)).size).toBe(all.length);

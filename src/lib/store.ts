@@ -24,7 +24,7 @@ export function parseProgress(x: unknown): Progress | null {
   if (isObj(x.last) && typeof x.last.url === 'string' && /^(learn|practice|mock)\/[\w/#-]*$/u.test(x.last.url) && typeof x.last.title === 'string') p.last = { url: x.last.url, title: x.last.title };
   if (isObj(x.read)) for (const [k, v] of Object.entries(x.read)) if (v === true) p.read[k] = true;
   for (const [id, v] of Object.entries(x.problems)) {
-    if (!isObj(v) || !/^[a-z]+-x?\d+$/.test(id)) continue;
+    if (!isObj(v) || !/^[a-z]+-[xm]?\d+$/.test(id)) continue;
     const e: Entry = {};
     if (STATUS.includes(v.status as string)) e.status = v.status as Status;
     if (typeof v.at === 'string') e.at = v.at;

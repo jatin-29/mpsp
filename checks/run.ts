@@ -1,4 +1,4 @@
-// Recalculates the numbers printed in the extra questions and the mock tests.
+// Recalculates the numbers printed in the added questions, the MIT questions and the mock tests.
 // Each line: problem id, the number as printed, the value calculated here in the same unit.
 import { readFileSync } from 'node:fs';
 const load = (n: string) => JSON.parse(readFileSync(`src/content/generated/${n}.json`, 'utf8'));
@@ -28,32 +28,52 @@ type M = [number, number, number, number];
 const mul = (...l: M[]) => l.reduce(([a, b, p, q], [r, s, t, u]) => [a * r + b * t, a * s + b * u, p * r + q * t, p * s + q * u] as M);
 const P = (d: number): M => [1, d, 0, 1], L = (f: number): M => [1, 0, -1 / f, 1];
 
-// Extra: optics
+// Added: optics
 val('optics-x01', lens(60, 40)); is('optics-x01', '3.0', -lens(60, 40) / 40);
 { const a = lens(50, 75), b = lens(100, 200 - a); is('optics-x02', '150', a); is('optics-x02', '-100', b); is('optics-x02', '-4.0', (a / 75) * (b / (200 - a))); }
 { const m = mul(P(0.6), L(0.5), P(0.6)), z = sqrt(-m[1] / m[2]); is('optics-x03', '0.490', z); is('optics-x03', '4.07e-4', sqrt((1.064e-6 * z) / PI)); is('optics-x03', '0.41', sqrt((1.064e-6 * z) / PI) * 1e3); }
 val('optics-x04', (2 * 0.158e-3) / 500 * 1e9);
-// Extra: waves
+// Added: waves
 { const V = (x: number) => 0.1 * ((x / 0.2) ** 2 + (0.2 / x) ** 2), d = 1e-4, k = (V(0.2 + d) - 2 * V(0.2) + V(0.2 - d)) / d ** 2; is('waves-x01', '20', k); is('waves-x01', '6.32', sqrt(k / 0.5)); val('waves-x01', 2 * PI * sqrt(0.5 / k)); }
 { const g = 2 * log(2) / 10; is('waves-x02', '0.139', g); is('waves-x02', '90.6', 4 * PI / g); is('waves-x02', '0.0139', 0.1 * g); }
 is('waves-x03', '1.91', sqrt(1 + 32 / 12));
 { const k = 2 * PI / 100; is('waves-x04', '12.5', sqrt(9.81 / k)); val('waves-x04', (sqrt(9.81 * (k + 1e-6)) - sqrt(9.81 * (k - 1e-6))) / 2e-6); }
-// Extra: em
+// Added: em
 { const K = (e * 0.6) ** 2 / 2 / mp; is('em-x01', '2.76e-12', K); val('em-x01', K / e / 1e6); is('em-x01', '18.3', e * 1.2 / 2 / PI / mp / 1e6); is('em-x01', '5.75e7', sqrt(2 * K / mp)); is('em-x01', '19', 100 * sqrt(2 * K / mp) / c); }
 { const v = sqrt(2e3 * e / me); is('em-x02', '1.88e7', v); is('em-x02', '6.7e-3', 2 * PI * me * v / e / 0.1); }
 is('em-x03', '31.2', 0.005 / (1e22 * e * 1e-4) * 1e3);
 val('em-x04', 50 * 0.2 * 0.01 * 100 * PI);
 is('em-x06', '42.8', sqrt(1836));
-// Extra: fourier
+// Added: fourier
 { const d = c * 100e-9 / 800e-9 ** 2; is('fourier-x01', '4.68e13', d); val('fourier-x01', 2 * log(2) / PI / d * 1e15); is('fourier-x01', '2.67', 800e-9 / c * 1e15); }
 is('fourier-x02', '0.111', 0.25 / 2.25);
 { const f = 1 / (2 * PI * 1.6e3 * 1e-7), x = 100 / f; is('fourier-x03', '995', f); val('fourier-x03', x / sqrt(1 + x * x)); }
 { const E = 1 / 80e6; is('fourier-x04', '1.87', c / 160e6); is('fourier-x04', '5.5e4', 0.441 / 1e-13 / 80e6); is('fourier-x04', '1.25e-8', E); is('fourier-x04', '0.94', 2 * sqrt(log(2) / PI)); is('fourier-x04', '0.12', 2 * sqrt(log(2) / PI) * E / 1e-13 / 1e6); }
-// Extra: quantum
+// Added: quantum
 val('quantum-x01', 1e-3 / (h * c / 633e-9)); is('quantum-x01', '3.14e-19', h * c / 633e-9);
 is('quantum-x02', '1.013', simpson((x) => 2 * 30 * x * (1 - x), 0, 1) / PI ** 2);
 { const E1 = h * h / 8 / me / 1e-18 / e, a = E1 / 0.067 / 64, b = E1 / 0.45 / 64; is('quantum-x03', '0.376', E1); is('quantum-x03', '0.0877', a); is('quantum-x03', '0.0131', b); val('quantum-x03', 1240 / (1.424 + a + b)); is('quantum-x03', '871', 1240 / 1.424); }
 is('quantum-x04', '1.15e23', 5e26 * 230e-6); is('quantum-x04', '3.22', 2.8e-23 * 5e26 * 230e-6);
+
+// MIT OpenCourseWare
+{ const t = asin(sin(45 * D) / 1.33); val('optics-m01', 10 / (sin(t) / cos(t))); is('optics-m01', '32.1', t / D); is('optics-m01', '48.8', asin(1 / 1.33) / D); }
+val('optics-m02', sin(60 * D) / sin(30 * D)); is('optics-m02', '0.866', sin(60 * D)); is('optics-m02', '35.3', asin(sin(60 * D) / 1.5) / D);
+val('optics-m03', lens(30, 50) - 0.4);
+val('optics-m04', 1 / (1 / 12 + 1 / 8)); is('optics-m04', '6.1', 0.61 / 0.1);
+val('optics-m06', 6500 / 2 / 1.45); is('optics-m06', '2275', 3.5 * 650); is('optics-m06', '2160', 4.5 * 480);
+val('optics-m07', 0.64 / 4 / (1.656 - 1.485)); is('optics-m07', '1.81e8', c / 1.656); is('optics-m07', '2.02e8', c / 1.485); is('optics-m07', '386', 640 / 1.656); is('optics-m07', '431', 640 / 1.485); is('optics-m07', '42', 0.2 * 105 / 0.5); is('optics-m07', '41.5', 0.2 * 105 / 0.506);
+val('fourier-m04', sqrt(5));
+{ const l = 1.55e-6 ** 2 * 1e11 / c * 1e9; is('fourier-m07', '0.80', l); is('fourier-m07', '1.6', 2 * l); is('fourier-m07', '0.62', 1 / 2 / l); val('fourier-m07', 0.62); }
+{ const w = sqrt(9.8 / 0.1); is('waves-m03', '9.90', w); val('waves-m03', Math.round(w / 2 / PI * 100) / 100); is('waves-m03', '9.89', sqrt(98 - 0.25)); is('waves-m03', '0.005', 0.1 / 2 / sqrt(97.75)); is('waves-m03', '0.63', 2 * PI / w); }
+val('waves-m05', sqrt(90000) / 6);
+is('em-m01', '4.6', sqrt(2 * mp * 1000 / e) / 0.1 * 100); is('em-m02', '2e-5', mu0 / (2 * PI * 0.01)); is('em-m03', '1.3e-3', mu0 * 100 * 0.1 / 0.01);
+{ const Z = sqrt(mu0 / e0), E = sqrt(2 * Z * 1366); val('em-m06', E); is('em-m06', '2.69', E / Z); is('em-m06', '3.4e-6', mu0 * E / Z); }
+is('quantum-m01', '7.5e14', c / 4e-7); is('quantum-m01', '4.3e14', c / 7e-7); is('quantum-m01', '1.66e-24', h * 2.5e9); is('quantum-m01', '4.5e26', 750 / h / 2.5e9); is('quantum-m01', '3.2e15', 1e-3 / (h * c / 633e-9));
+{ const p = sqrt(2 * me * e * 5e4), l = h / p, r = h / sqrt(2 * me * e * 5e4 * (1 + e * 5e4 / 2 / me / c ** 2)); is('quantum-m02', '1.21e-22', p); is('quantum-m02', '0.96', l * 0.35 / 2e-6 * 1e6); is('quantum-m02', '5.36', r * 1e12); val('quantum-m02', l * 1e12); }
+{ const E = h * c / 5e-7, F = 1.3 * 1000 / c; is('quantum-m03', '3.97e-19', E); is('quantum-m03', '2.5e21', 1000 / E); is('quantum-m03', '1.33e-27', h / 5e-7); is('quantum-m03', '2.65e-27', 2 * h / 5e-7); is('quantum-m03', '4.3e-6', F); is('quantum-m03', '5.5e8', F * PI * 6.371e6 ** 2); }
+val('quantum-m04', 1 / 6 + 4 / 3 + 9 / 2);
+{ const N = 0.01 * 1e-4 / 3e-19, E = h * c / 532e-9; is('quantum-m05', '3.33e12', N); is('quantum-m05', '1.11e18', N / 3e-6); is('quantum-m05', '3.73e-19', E); val('quantum-m05', N / 3e-6 * E); }
+val('quantum-m06', 1240 / 650); is('quantum-m06', '2.43', 1240 / 510); is('quantum-m06', '75', 30 / 400 * 1e3); is('quantum-m06', '462', 30 / 0.065); is('quantum-m06', '26', 0.065 * 400);
 
 // Mock 1
 is('mock-1-p2', '200', lens(120, 300)); is('mock-1-p2', '6.67', 10 * lens(120, 300) / 300); is('mock-1-p2', '360', lens(120, 180)); is('mock-1-p2', '72', 0.6 * 120);
@@ -88,7 +108,7 @@ is('mock-2-p12', '0.865', 2 * simpson((x) => exp(-2 * x), 0, 1)); is('mock-2-p12
 { const R = 0.75 * 1550 / 1240, I = R * 2e-6, s = sqrt(2 * e * I * 1e7), t = (r: number) => sqrt(4 * kB * 300 * 1e7 / r), S = (r: number) => I * I / (s * s + t(r) ** 2);
   is('mock-2-p13', '1.88', I * 1e6); is('mock-2-p13', '2.45', s * 1e9); is('mock-2-p13', '57.6', t(50) * 1e9); is('mock-2-p13', '30.2', 10 * log10(S(50))); is('mock-2-p13', '49.5', 10 * log10(S(5000))); is('mock-2-p13', '9.0e4', S(5000)); }
 
-const missed = [...text].filter(([id, p]) => p.type !== 'mcq' && /-x|mock/.test(id) && !seen.has(id)).map(([id]) => id);
+const missed = [...text].filter(([id, p]) => p.type !== 'mcq' && (/-x|mock/.test(id) || (/-m\d/.test(id) && p.type === 'numerical')) && !seen.has(id)).map(([id]) => id);
 if (missed.length) { bad++; console.error('No check for: ' + missed.join(', ')); }
 console.log(`checks: ${n} numbers in ${seen.size} questions recalculated, ${bad} problems`);
 process.exit(bad ? 1 : 0);

@@ -16,6 +16,6 @@ const groups: [string, [string, string][]][] = [
 ---
 <Base title="Resources">
   <h1 class="title">Resources</h1>
-  <p class="muted mt-1 mb-5 max-w-[70ch]">You can study everything on this site alone. These links are extra practice. They open on the sites of their owners; nothing is copied here.</p>
+  <p class="muted mt-1 mb-5 max-w-[70ch]">You can study everything on this site alone. These links are extra practice. They open on the sites of their owners.</p>
   <div class="cards">{groups.map(([g, l]) => <section class="card p-5"><h2 class="mb-2 text-[17px]">{g}</h2><ul class="grid gap-2">{l.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul></section>)}</div>
 </Base>

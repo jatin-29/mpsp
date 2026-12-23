@@ -11,16 +11,16 @@ test('calculator', () => {
   for (const s of ['2+', '*2', '2)', 'foo(2)', 'constructor(1)', '√(-1)', '1..2']) expect(() => c(s), s).toThrow();
 });
 const items: IndexItem[] = [
-  { id: 'optics-01', title: 'Step-index fibre', ch: 'optics', topic: 'fibres', type: 'written', d: 1, n: 1, origin: 'notes' },
-  { id: 'optics-x01', title: 'Magnifying glass', ch: 'optics', topic: 'lenses', type: 'numerical', d: 1, n: 1, origin: 'extra' },
-  { id: 'em-x05', title: 'Charge at rest', ch: 'em', topic: 'motion', type: 'mcq', d: 1, n: 1, origin: 'extra' },
+  { id: 'optics-01', title: 'Step-index fibre', ch: 'optics', topic: 'fibres', type: 'written', d: 1, n: 1, origin: 'original' },
+  { id: 'optics-x01', title: 'Magnifying glass', ch: 'optics', topic: 'lenses', type: 'numerical', d: 1, n: 1, origin: 'mit' },
+  { id: 'em-x05', title: 'Charge at rest', ch: 'em', topic: 'motion', type: 'mcq', d: 1, n: 1, origin: 'original' },
 ];
 test('filters', () => {
   const p = empty(); p.problems['em-x05'] = { status: 'partly', bookmark: true }; p.problems['optics-01'] = { status: 'solved' };
   const ids = (q: string) => applyFilter(items, readFilter(q), p).map((i) => i.id);
   expect(ids('')).toHaveLength(3); expect(ids('?ch=optics')).toEqual(['optics-01', 'optics-x01']); expect(ids('?topic=optics/lenses')).toEqual(['optics-x01']);
   expect(ids('?status=review')).toEqual(['em-x05']); expect(ids('?status=new')).toEqual(['optics-x01']); expect(ids('?status=bookmarked')).toEqual(['em-x05']);
-  expect(ids('?q=glass')).toEqual(['optics-x01']); expect(ids('?type=mcq&origin=notes')).toEqual([]);
+  expect(ids('?q=glass')).toEqual(['optics-x01']); expect(ids('?type=mcq&origin=mit')).toEqual([]); expect(ids('?origin=mit')).toEqual(['optics-x01']);
   expect(readFilter(writeFilter(readFilter('?ch=em,optics&q=a%26b')))).toEqual(readFilter('?ch=em,optics&q=a%26b'));
 });
 test('saved progress is checked before use', () => {
